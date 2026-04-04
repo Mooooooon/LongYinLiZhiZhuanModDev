@@ -1,0 +1,15 @@
+Class: ItemData
+  Method: SetTreasureData
+  Method: GetTreasureValue
+  Method: GetTreasureRealValue
+  Method: ManagePlayerGuessTreasureLv
+  Method: get_treasureData
+  Method: set_treasureData
+Class: TreasureData
+  Field: NativeFieldInfoPtr_fullIdentified
+  Field: NativeFieldInfoPtr_identifyKnowledgeNeed
+  Field: NativeFieldInfoPtr_treasureLv
+  Field: NativeFieldInfoPtr_identifyDifficulty
+  Field: NativeFieldInfoPtr_identified
+  Field: NativeFieldInfoPtr_playerGuessTreasureLv
+  Field: NativeMethodInfoPtr__ctor_Public_Void_0

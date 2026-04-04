@@ -1,0 +1,23 @@
+Class: ItemIconController
+  Field: NativeFieldInfoPtr_itemListID
+  Field: NativeFieldInfoPtr_itemData
+  Field: NativeFieldInfoPtr_itemIconType
+  Field: NativeFieldInfoPtr_tradeIconType
+  Field: NativeFieldInfoPtr_updateTime
+  Field: NativeFieldInfoPtr_PriceColor
+  Field: NativeFieldInfoPtr_ContributionColor
+  Field: NativeFieldInfoPtr_BookContributionColor
+  Field: NativeFieldInfoPtr_GovernContributionColor
+  Field: NativeFieldInfoPtr_inited
+  Field: NativeFieldInfoPtr_hideItemName
+  Field: NativeFieldInfoPtr_hideItemBox
+  Field: NativeFieldInfoPtr_needRefreshPriceIcon
+  Field: NativeFieldInfoPtr_fromStorage
+  Field: NativeMethodInfoPtr_Update_Private_Void_0
+  Field: NativeMethodInfoPtr_GetItemAreaSpeRate_Public_Single_0
+  Field: NativeMethodInfoPtr_GetItemTreasureSpeRate_Public_Single_0
+  Field: NativeMethodInfoPtr_GetHeroFavorValueRate_Public_Single_Boolean_0
+  Field: NativeMethodInfoPtr_GetItemPrice_Public_Int32_Boolean_0
+  Field: NativeMethodInfoPtr_AutoSetName_Public_Void_ItemSortType_Boolean_0
+  Field: NativeMethodInfoPtr_OnClick_Public_Void_0
+  Field: NativeMethodInfoPtr__ctor_Public_Void_0
