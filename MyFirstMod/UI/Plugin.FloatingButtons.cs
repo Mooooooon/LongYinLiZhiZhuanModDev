@@ -12,6 +12,7 @@ public partial class Plugin
 
     private FloatingButtonGroupState _tradeButtonGroupState = null!;
     private FloatingButtonState _identifyButtonState = null!;
+    private FloatingButtonState _governTributeButtonState = null!;
     private FloatingButtonGroupState _auctionButtonGroupState = null!;
     private FloatingButtonState _breakthroughButtonState = null!;
     private FloatingButtonState _forgeButtonState = null!;
@@ -74,12 +75,45 @@ public partial class Plugin
 
     private void InitializeFloatingButtonStates()
     {
-        _tradeButtonGroupState = CreateFloatingButtonGroupState("tradeGroup", 1920f / 2f - 166f, 100f, 160f, 50f, 12f, 2);
+        _tradeButtonGroupState = CreateFloatingButtonGroupState("tradeGroupFixed", 919f / 2560f * 1920f, 100f, ((1640f - 919f) / 2560f * 1920f - 24f) / 3f, 50f, 12f, 3);
         _identifyButtonState = CreateFloatingButtonState("identify", 1920f / 2f + 400f, 160f, 160f, 50f);
+        _governTributeButtonState = CreateFloatingButtonState("governTributeChoose", 1159f / 2560f * 1920f, 1050f / 1440f * 1080f, 180f, 50f);
         _auctionButtonGroupState = CreateFloatingButtonGroupState("auctionGroup", 1920f / 2f + 400f, 160f, 160f, 50f, 12f, 2);
         _breakthroughButtonState = CreateFloatingButtonState("breakthrough", 1920f / 2f + 400f, 160f, 170f, 50f);
         _forgeButtonState = CreateFloatingButtonState("forge", 1920f / 2f + 400f, 160f, 170f, 50f);
         _fightMatchRewardButtonState = CreateFloatingButtonState("fightMatchReward", 1920f / 2f + 380f, 120f, 170f, 50f);
+    }
+
+    private void ResetFloatingButtonPositions()
+    {
+        ResetFloatingButtonGroupPosition(_tradeButtonGroupState);
+        ResetFloatingButtonPosition(_identifyButtonState);
+        ResetFloatingButtonPosition(_governTributeButtonState);
+        ResetFloatingButtonGroupPosition(_auctionButtonGroupState);
+        ResetFloatingButtonPosition(_breakthroughButtonState);
+        ResetFloatingButtonPosition(_forgeButtonState);
+        ResetFloatingButtonPosition(_fightMatchRewardButtonState);
+        _cat?.SaveToFile(false);
+        ShowStatus("✅ 已恢复悬浮按钮默认位置");
+    }
+
+    private static void ResetFloatingButtonPosition(FloatingButtonState state)
+    {
+        state.Rect = new Rect(state.DefaultX, state.DefaultY, state.Rect.width, state.Rect.height);
+        state.XEntry.Value = state.DefaultX;
+        state.YEntry.Value = state.DefaultY;
+        state.IsDragging = false;
+        state.DragMoved = false;
+    }
+
+    private static void ResetFloatingButtonGroupPosition(FloatingButtonGroupState state)
+    {
+        state.Rect = new Rect(state.DefaultX, state.DefaultY, state.Rect.width, state.Rect.height);
+        state.XEntry.Value = state.DefaultX;
+        state.YEntry.Value = state.DefaultY;
+        state.IsDragging = false;
+        state.DragMoved = false;
+        state.MouseDownButtonIndex = -1;
     }
 
     private FloatingButtonState CreateFloatingButtonState(string key, float defaultX, float defaultY, float width, float height)
@@ -123,12 +157,23 @@ public partial class Plugin
         }
 
         int clickedIndex = HandleFloatingButtonGroupInteraction(_tradeButtonGroupState);
+        Rect directionRect = new(
+            _tradeButtonGroupState.Rect.center.x - 70f,
+            _tradeButtonGroupState.Rect.y - 42f,
+            140f,
+            34f);
+        if (DrawFlatButton(directionRect, GetTradeActionDirectionText()))
+            ToggleTradeActionDirection();
+
         DrawRichFlatButtonVisual(GetFloatingButtonGroupItemRect(_tradeButtonGroupState, 0), GetFloatingButtonLabel("💰 珍宝捡漏", HotkeyAction.BuyTreasures), floating: true);
-        DrawRichFlatButtonVisual(GetFloatingButtonGroupItemRect(_tradeButtonGroupState, 1), GetFloatingButtonLabel("📦 材料扫货", HotkeyAction.BuyMaterials), floating: true);
+        DrawRichFlatButtonVisual(GetFloatingButtonGroupItemRect(_tradeButtonGroupState, 1), GetFloatingButtonLabel("💎 高品珍宝", HotkeyAction.BuyHighGradeTreasures), floating: true);
+        DrawRichFlatButtonVisual(GetFloatingButtonGroupItemRect(_tradeButtonGroupState, 2), GetFloatingButtonLabel("📦 材料扫货", HotkeyAction.BuyMaterials), floating: true);
 
         if (clickedIndex == 0)
             AutoBuyTreasures();
         else if (clickedIndex == 1)
+            AutoBuyHighGradeTreasures();
+        else if (clickedIndex == 2)
             AutoBuyMaterials();
     }
 
@@ -317,7 +362,9 @@ public partial class Plugin
     private bool IsMouseOverFloatingButtons(Vector2 scaledMousePos)
     {
         return IsFloatingButtonGroupHovered(_tradeButtonGroupState, scaledMousePos)
+            || IsTradeDirectionButtonHovered(scaledMousePos)
             || IsFloatingButtonHovered(_identifyButtonState, scaledMousePos)
+            || IsFloatingButtonHovered(_governTributeButtonState, scaledMousePos)
             || IsFloatingButtonGroupHovered(_auctionButtonGroupState, scaledMousePos)
             || IsFloatingButtonHovered(_breakthroughButtonState, scaledMousePos)
             || IsFloatingButtonHovered(_forgeButtonState, scaledMousePos)
@@ -327,6 +374,19 @@ public partial class Plugin
     private static bool IsFloatingButtonHovered(FloatingButtonState state, Vector2 scaledMousePos)
     {
         return state.IsVisible && state.Rect.Contains(scaledMousePos);
+    }
+
+    private bool IsTradeDirectionButtonHovered(Vector2 scaledMousePos)
+    {
+        if (!_tradeButtonGroupState.IsVisible)
+            return false;
+
+        Rect directionRect = new(
+            _tradeButtonGroupState.Rect.center.x - 70f,
+            _tradeButtonGroupState.Rect.y - 42f,
+            140f,
+            34f);
+        return directionRect.Contains(scaledMousePos);
     }
 
     private static bool IsFloatingButtonGroupHovered(FloatingButtonGroupState state, Vector2 scaledMousePos)

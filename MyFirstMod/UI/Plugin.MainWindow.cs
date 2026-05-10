@@ -31,6 +31,7 @@ public partial class Plugin
         Rect utilityRect = new(rightColumnX, 42f, rightColumnWidth, 244f);
         Rect hotkeyRect = new(contentX, 492f, contentWidth, 146f);
         Rect statusRect = new(contentX, 646f, contentWidth, 32f);
+        Rect resetFloatingRect = new(_windowRect.width - 284f, _windowRect.height - 38f, 132f, 28f);
         Rect closeRect = new(_windowRect.width - 140f, _windowRect.height - 38f, 124f, 28f);
 
         DrawExpRateSection(expRect);
@@ -38,6 +39,9 @@ public partial class Plugin
         DrawExploreSection(utilityRect);
         DrawHotkeySection(hotkeyRect);
         DrawStatusSection(statusRect);
+
+        if (DrawFlatButton(resetFloatingRect, "重置悬浮按钮"))
+            ResetFloatingButtonPositions();
 
         if (DrawFlatButton(closeRect, "关闭"))
             _showWindow = false;

@@ -29,6 +29,7 @@ public partial class Plugin
         DrawHotkeyRow(new Rect(leftX, row2Y, columnWidth, rowHeight), HotkeyAction.SelectTreasure, "一键挑宝");
         DrawHotkeyRow(new Rect(rightX, row2Y, columnWidth, rowHeight), HotkeyAction.BuyTreasures, "珍宝捡漏");
         DrawHotkeyRow(new Rect(leftX, row3Y, columnWidth, rowHeight), HotkeyAction.BuyMaterials, "材料扫货");
+        DrawHotkeyRow(new Rect(rightX, row3Y, columnWidth, rowHeight), HotkeyAction.BuyHighGradeTreasures, "高品珍宝");
     }
 
     private void DrawHotkeyRow(Rect rect, HotkeyAction action, string title)

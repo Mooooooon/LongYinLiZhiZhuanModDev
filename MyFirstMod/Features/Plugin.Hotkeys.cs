@@ -12,6 +12,7 @@ public partial class Plugin
         RefreshContext,
         SelectTreasure,
         BuyTreasures,
+        BuyHighGradeTreasures,
         BuyMaterials
     }
 
@@ -75,6 +76,7 @@ public partial class Plugin
     private HotkeyBinding _refreshContextHotkey = null!;
     private HotkeyBinding _selectTreasureHotkey = null!;
     private HotkeyBinding _buyTreasuresHotkey = null!;
+    private HotkeyBinding _buyHighGradeTreasuresHotkey = null!;
     private HotkeyBinding _buyMaterialsHotkey = null!;
     private HotkeyAction? _capturingHotkeyAction;
 
@@ -84,6 +86,7 @@ public partial class Plugin
         _refreshContextHotkey = CreateHotkeyBinding("refreshContext", "刷新/重ROLL", true, false, false, KeyCode.R);
         _selectTreasureHotkey = CreateHotkeyBinding("selectTreasure", "一键挑宝", true, false, false, KeyCode.F);
         _buyTreasuresHotkey = CreateHotkeyBinding("buyTreasures", "珍宝捡漏", true, false, false, KeyCode.B);
+        _buyHighGradeTreasuresHotkey = CreateHotkeyBinding("buyHighGradeTreasures", "高品珍宝", true, false, false, KeyCode.N);
         _buyMaterialsHotkey = CreateHotkeyBinding("buyMaterials", "材料扫货", true, false, false, KeyCode.M);
     }
 
@@ -106,6 +109,8 @@ public partial class Plugin
         if (TryExecuteHotkey(_selectTreasureHotkey, AutoSelectTreasure, CanAutoSelectTreasure))
             return;
         if (TryExecuteHotkey(_buyTreasuresHotkey, AutoBuyTreasures, CanAutoBuyTreasures))
+            return;
+        if (TryExecuteHotkey(_buyHighGradeTreasuresHotkey, AutoBuyHighGradeTreasures, CanAutoBuyHighGradeTreasures))
             return;
 
         TryExecuteHotkey(_buyMaterialsHotkey, AutoBuyMaterials, CanAutoBuyMaterials);
@@ -187,6 +192,11 @@ public partial class Plugin
         return IsTradeUiVisible();
     }
 
+    private bool CanAutoBuyHighGradeTreasures()
+    {
+        return IsTradeUiVisible();
+    }
+
     private bool CanAutoBuyMaterials()
     {
         return IsTradeUiVisible();
@@ -196,6 +206,33 @@ public partial class Plugin
     {
         var tradeUI = TradeUIController.Instance;
         return tradeUI != null && tradeUI.tradeUI != null && tradeUI.tradeUI.activeInHierarchy;
+    }
+
+    private static bool IsGovernTributeChooseUiVisible()
+    {
+        var choose = ChooseController.Instance;
+        if (choose == null
+            || choose.choosePanel == null
+            || choose.itemList == null
+            || !choose.choosePanel.activeInHierarchy
+            || !choose.itemList.activeInHierarchy
+            || choose.chooseType != ChooseType.HeroItem
+            || choose.sendResultFuc != "GiveTreasureToGovernChoosen")
+        {
+            return false;
+        }
+
+        var icons = choose.itemList.GetComponentsInChildren<ItemIconController>();
+        if (icons == null || icons.Length == 0)
+            return false;
+
+        foreach (var icon in icons)
+        {
+            if (icon != null && icon.gameObject != null && icon.gameObject.activeInHierarchy)
+                return true;
+        }
+
+        return false;
     }
 
     private static bool IsIdentifyUiVisible()
@@ -250,6 +287,7 @@ public partial class Plugin
             HotkeyAction.RefreshContext => _refreshContextHotkey,
             HotkeyAction.SelectTreasure => _selectTreasureHotkey,
             HotkeyAction.BuyTreasures => _buyTreasuresHotkey,
+            HotkeyAction.BuyHighGradeTreasures => _buyHighGradeTreasuresHotkey,
             HotkeyAction.BuyMaterials => _buyMaterialsHotkey,
             _ => _toggleWindowHotkey
         };

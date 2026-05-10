@@ -15,6 +15,28 @@ public partial class Plugin
         return Math.Max(0, Math.Min(5, Instance.MaterialPurchaseMinItemLv.Value));
     }
 
+    private ItemListController? GetTradeActionSourceList(TradeUIController tradeUI)
+    {
+        return TradeActionsUseRightList.Value ? tradeUI.rightList : tradeUI.leftList;
+    }
+
+    private string GetTradeActionSourceName()
+    {
+        return TradeActionsUseRightList.Value ? "右侧" : "左侧";
+    }
+
+    private string GetTradeActionDirectionText()
+    {
+        return TradeActionsUseRightList.Value ? "方向: 右→左" : "方向: 左→右";
+    }
+
+    private void ToggleTradeActionDirection()
+    {
+        TradeActionsUseRightList.Value = !TradeActionsUseRightList.Value;
+        _cat?.SaveToFile(false);
+        ShowStatus($"✅ 交易扫货方向已切换为：{GetTradeActionSourceName()}列表");
+    }
+
     private static string GetRareLevelName(int rareLv)
     {
         return rareLv switch
@@ -148,17 +170,19 @@ public partial class Plugin
             return;
         }
 
-        if (tradeUI.rightList == null)
+        var sourceList = GetTradeActionSourceList(tradeUI);
+        if (sourceList == null)
             return;
 
-        var icons = tradeUI.rightList.GetComponentsInChildren<ItemIconController>();
+        var icons = sourceList.GetComponentsInChildren<ItemIconController>();
         if (icons == null || icons.Length == 0)
         {
-            ShowStatus("❌ 商店中暂无商品");
+            ShowStatus($"❌ {GetTradeActionSourceName()}列表中暂无物品");
             return;
         }
 
         int count = 0;
+        bool sourceIsRight = TradeActionsUseRightList.Value;
         foreach (var icon in icons)
         {
             if (icon == null || icon.itemData == null || icon.itemData.type != ItemType.Treasure)
@@ -167,7 +191,7 @@ public partial class Plugin
             int playerPrice = icon.itemData.GetTreasureValue();
             int realValue = icon.itemData.GetTreasureRealValue();
             int baseValue = icon.itemData.value;
-            int getPriceTrue = icon.GetItemPrice(true);
+            int getPriceTrue = icon.GetItemPrice(sourceIsRight);
 
             int storePrice = getPriceTrue;
             if (storePrice <= 0)
@@ -186,11 +210,65 @@ public partial class Plugin
 
         if (count > 0)
         {
-            ShowStatus($"✅ 已挑选 {count} 件有利可图的珍宝到交易区！");
+            ShowStatus($"✅ 已从{GetTradeActionSourceName()}列表挑选 {count} 件有利可图的珍宝到交易区！");
         }
         else
         {
-            ShowStatus("❌ 商店中没有符合捡漏条件的珍宝");
+            ShowStatus($"❌ {GetTradeActionSourceName()}列表中没有符合捡漏条件的珍宝");
+        }
+    }
+
+    private void AutoBuyHighGradeTreasures()
+    {
+        var tradeUI = TradeUIController.Instance;
+        if (tradeUI == null || tradeUI.tradeUI == null || !tradeUI.tradeUI.activeInHierarchy)
+        {
+            ShowStatus("❌ 未处于交易/商店界面，请先打开商店");
+            return;
+        }
+
+        var sourceList = GetTradeActionSourceList(tradeUI);
+        if (sourceList == null)
+            return;
+
+        var icons = sourceList.GetComponentsInChildren<ItemIconController>();
+        if (icons == null || icons.Length == 0)
+        {
+            ShowStatus($"❌ {GetTradeActionSourceName()}列表中暂无物品");
+            return;
+        }
+
+        int foundTreasureCount = 0;
+        int selectedCount = 0;
+        const int minItemLv = 3;
+
+        foreach (var icon in icons)
+        {
+            if (icon == null || icon.itemData == null || icon.itemData.type != ItemType.Treasure)
+                continue;
+
+            foundTreasureCount++;
+
+            if (icon.itemData.itemLv < minItemLv)
+                continue;
+
+            tradeUI.TradeIconClicked(icon.gameObject);
+            selectedCount++;
+        }
+
+        if (foundTreasureCount == 0)
+        {
+            ShowStatus($"❌ {GetTradeActionSourceName()}列表没有珍宝，请先切到珍宝页");
+            return;
+        }
+
+        if (selectedCount > 0)
+        {
+            ShowStatus($"✅ 已从{GetTradeActionSourceName()}列表选中 {selectedCount} 件品质≥精良(3) 的珍宝");
+        }
+        else
+        {
+            ShowStatus($"❌ {GetTradeActionSourceName()}列表没有品质≥精良(3) 的珍宝");
         }
     }
 
@@ -203,13 +281,14 @@ public partial class Plugin
             return;
         }
 
-        if (tradeUI.rightList == null)
+        var sourceList = GetTradeActionSourceList(tradeUI);
+        if (sourceList == null)
             return;
 
-        var icons = tradeUI.rightList.GetComponentsInChildren<ItemIconController>();
+        var icons = sourceList.GetComponentsInChildren<ItemIconController>();
         if (icons == null || icons.Length == 0)
         {
-            ShowStatus("❌ 商店中暂无商品");
+            ShowStatus($"❌ {GetTradeActionSourceName()}列表中暂无物品");
             return;
         }
 
@@ -236,17 +315,56 @@ public partial class Plugin
 
         if (foundMaterialCount == 0)
         {
-            ShowStatus("❌ 当前商店页没有材料，请先切到材料页");
+            ShowStatus($"❌ {GetTradeActionSourceName()}列表没有材料，请先切到材料页");
             return;
         }
 
         if (selectedCount > 0)
         {
-            ShowStatus($"✅ 已选中 {selectedCount} 件品级≥{GetRareLevelName(minRareLv)}({minRareLv}) 且等级≥{GetItemLevelName(minItemLv)}({minItemLv}) 的材料");
+            ShowStatus($"✅ 已从{GetTradeActionSourceName()}列表选中 {selectedCount} 件品级≥{GetRareLevelName(minRareLv)}({minRareLv}) 且等级≥{GetItemLevelName(minItemLv)}({minItemLv}) 的材料");
         }
         else
         {
-            ShowStatus($"❌ 当前商店没有满足品级≥{GetRareLevelName(minRareLv)}({minRareLv}) 且等级≥{GetItemLevelName(minItemLv)}({minItemLv}) 的材料");
+            ShowStatus($"❌ {GetTradeActionSourceName()}列表没有满足品级≥{GetRareLevelName(minRareLv)}({minRareLv}) 且等级≥{GetItemLevelName(minItemLv)}({minItemLv}) 的材料");
         }
+    }
+
+    private void BatchSelectGovernTributeItems()
+    {
+        var choose = ChooseController.Instance;
+        if (choose == null || choose.choosePanel == null || !choose.choosePanel.activeInHierarchy)
+        {
+            ShowStatus("❌ 未检测到进贡物品选择界面");
+            return;
+        }
+
+        if (choose.chooseType != ChooseType.HeroItem || choose.sendResultFuc != "GiveTreasureToGovernChoosen")
+        {
+            ShowStatus("❌ 当前不是皇宫进贡物品选择界面");
+            return;
+        }
+
+        GameObject itemRoot = choose.itemList != null ? choose.itemList : choose.choosePanel;
+        var icons = itemRoot.GetComponentsInChildren<ItemIconController>();
+        if (icons == null || icons.Length == 0)
+        {
+            ShowStatus("❌ 当前筛选下没有可进贡物品");
+            return;
+        }
+
+        int selectedCount = 0;
+        foreach (var icon in icons)
+        {
+            if (icon == null || icon.gameObject == null || icon.itemData == null || !icon.gameObject.activeInHierarchy)
+                continue;
+
+            choose.ChooseObj(icon.gameObject);
+            selectedCount++;
+        }
+
+        if (selectedCount > 0)
+            ShowStatus($"✅ 已选中 {selectedCount} 件当前筛选下的进贡物品");
+        else
+            ShowStatus("❌ 当前筛选下没有可进贡物品");
     }
 }

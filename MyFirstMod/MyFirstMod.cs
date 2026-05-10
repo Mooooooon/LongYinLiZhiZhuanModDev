@@ -25,6 +25,7 @@ public partial class Plugin : MelonMod
     public MelonPreferences_Entry<int> TreasureMinProfit = null!;
     public MelonPreferences_Entry<int> MaterialPurchaseMinRareLv = null!;
     public MelonPreferences_Entry<int> MaterialPurchaseMinItemLv = null!;
+    public MelonPreferences_Entry<bool> TradeActionsUseRightList = null!;
     public MelonPreferences_Entry<bool> RevealExploreGoalInFog = null!;
     public MelonPreferences_Entry<bool> AutoFillDrinkToTen = null!;
     public MelonPreferences_Entry<bool> AutoHideMissionUi = null!;
@@ -64,6 +65,7 @@ public partial class Plugin : MelonMod
         TreasureMinProfit = _cat.CreateEntry<int>("treasureMinProfit", 0, description: "自动捡漏珍宝最低利润");
         MaterialPurchaseMinRareLv = _cat.CreateEntry<int>("materialPurchaseMinRareLv", 0, description: "自动购买材料最低品级");
         MaterialPurchaseMinItemLv = _cat.CreateEntry<int>("materialPurchaseMinItemLv", 0, description: "自动购买材料最低等级");
+        TradeActionsUseRightList = _cat.CreateEntry<bool>("tradeActionsUseRightList", true, description: "交易扫货按钮从右侧列表选取");
         RevealExploreGoalInFog = _cat.CreateEntry<bool>("revealExploreGoalInFog", true, description: "副本迷雾中直接显示终点");
         AutoFillDrinkToTen = _cat.CreateEntry<bool>("autoFillDrinkToTen", true, description: "斗酒时自动给对方倒到十成");
         AutoHideMissionUi = _cat.CreateEntry<bool>("autoHideMissionUi", true, description: "打开建筑或对话时自动隐藏任务传闻信件窗口");
@@ -140,6 +142,7 @@ public partial class Plugin : MelonMod
         GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(scaleX, scaleY, 1f));
 
         DrawTradeFloatingButtons();
+        DrawGovernTributeFloatingButton();
         DrawIdentifyFloatingButton();
         DrawAuctionFloatingButton();
         DrawRerollFloatingButtons();
@@ -165,6 +168,11 @@ public partial class Plugin : MelonMod
     private void DrawTradeFloatingButtons()
     {
         DrawTradeFloatingButtonGroup(IsTradeUiVisible());
+    }
+
+    private void DrawGovernTributeFloatingButton()
+    {
+        DrawFloatingActionButton(_governTributeButtonState, IsGovernTributeChooseUiVisible(), "<b><size=16>批量进贡</size></b>\n<size=12>选中当前筛选</size>", BatchSelectGovernTributeItems);
     }
 
     private void DrawIdentifyFloatingButton()
