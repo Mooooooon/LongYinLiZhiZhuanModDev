@@ -31,6 +31,7 @@ public partial class Plugin : MelonMod
     public MelonPreferences_Entry<bool> AutoHideMissionUi = null!;
     public MelonPreferences_Entry<bool> AutoEnableAllBattleAuto = null!;
     public MelonPreferences_Entry<bool> DisableQinggongMinigameHit = null!;
+    public MelonPreferences_Entry<bool> MiddleMouseAutoClickEnabled = null!;
     public MelonPreferences_Entry<bool> AutoAuctionBidEnabled = null!;
     public MelonPreferences_Entry<bool> AutoRepeatBookWriterWork = null!;
 
@@ -71,6 +72,7 @@ public partial class Plugin : MelonMod
         AutoHideMissionUi = _cat.CreateEntry<bool>("autoHideMissionUi", true, description: "打开建筑或对话时自动隐藏任务传闻信件窗口");
         AutoEnableAllBattleAuto = _cat.CreateEntry<bool>("autoEnableAllBattleAuto", true, description: "进入战斗后自动开启全员自动战斗");
         DisableQinggongMinigameHit = _cat.CreateEntry<bool>("disableQinggongMinigameHit", false, description: "轻功小游戏中忽略玩家受击判定");
+        MiddleMouseAutoClickEnabled = _cat.CreateEntry<bool>("middleMouseAutoClickEnabled", true, description: "按住鼠标中键时自动连点左键");
         AutoAuctionBidEnabled = _cat.CreateEntry<bool>("autoAuctionBidEnabled", false, description: "拍卖会中玩家不是首位出价者时自动出价");
         AutoRepeatBookWriterWork = _cat.CreateEntry<bool>("autoRepeatBookWriterWork", true, description: "撰写秘籍中默写完成后自动重复上一次工作（抄书已暂时禁用）");
         if (NormalizePracticalExpRates())
@@ -115,6 +117,8 @@ public partial class Plugin : MelonMod
     public override void OnUpdate()
     {
         HandleConfiguredHotkeys();
+
+        UpdateMiddleMouseAutoClick();
 
         HandleAutoAuctionBid();
 
